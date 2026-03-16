@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mortgage vs Investing Comparator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f0f12;
+      --surface: #18181c;
+      --surface-hover: #1e1e24;
+      --border: #2a2a32;
+      --text: #e8e8ec;
+      --text-muted: #8888a0;
+      --accent: #6366f1;
+      --accent-dim: #4f46e5;
+      --green: #22c55e;
+      --green-dim: #16a34a;
+      --red: #ef4444;
+      --red-dim: #dc2626;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+    }
+
+    .inputs-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .inputs-section h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .field input[type="number"],
+    .field input[type="text"] {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.75rem;
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    }
+
+    .slider-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .slider-row .field {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    input[type="range"] {
+      flex: 2;
+      min-width: 180px;
+      height: 8px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      background: var(--accent);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      background: var(--accent);
+      border-radius: 50%;
+      cursor: pointer;
+      border: none;
+    }
+
+    .results-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .results-section.with-monthly-diff {
+      grid-template-columns: 1fr auto 1fr;
+    }
+
+    @media (max-width: 900px) {
+      .results-section.with-monthly-diff {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .results-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .result-card.middle-card {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, var(--surface) 0%, rgba(99, 102, 241, 0.06) 100%);
+    }
+
+    .result-card.middle-card h3 {
+      color: var(--accent);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      grid-column: 1 / -1;
+    }
+
+    .toggle-row label {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .result-card.winner {
+      border-color: var(--green);
+      box-shadow: 0 0 0 1px var(--green), 0 4px 20px rgba(34, 197, 94, 0.15);
+    }
+
+    .result-card.loser {
+      border-color: var(--red);
+      box-shadow: 0 0 0 1px var(--red), 0 4px 20px rgba(239, 68, 68, 0.1);
+    }
+
+    .result-card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .result-card.winner h3::after {
+      content: 'Better';
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--green);
+      background: rgba(34, 197, 94, 0.15);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    .result-card.loser h3::after {
+      content: 'Worse';
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--red);
+      background: rgba(239, 68, 68, 0.15);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    .result-row:last-child {
+      border-bottom: none;
+    }
+
+    .result-row .label {
+      color: var(--text-muted);
+    }
+
+    .result-row .value {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-row.equity-gained .value {
+      font-size: 1.1rem;
+    }
+
+    .result-card.winner .result-row.equity-gained .value {
+      color: var(--green);
+    }
+
+    .result-card.loser .result-row.equity-gained .value {
+      color: var(--red);
+    }
+
+    .result-row-highlight {
+      margin-top: 0.5rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .result-row-highlight .value {
+      color: var(--accent);
+    }
+
+    .currency::before {
+      content: '₪';
+      margin-right: 0.15em;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Mortgage vs Investing</h1>
+    <p class="subtitle">Compare putting all cash into the mortgage vs splitting between mortgage and investments.</p>
+
+    <section class="inputs-section">
+      <h2>Inputs</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="housePrice">House price</label>
+          <input type="number" id="housePrice" min="1" step="1000" value="400000" />
+        </div>
+        <div class="field">
+          <label for="availableCash">Available cash</label>
+          <input type="number" id="availableCash" min="0" step="1000" value="100000" />
+        </div>
+        <div class="field">
+          <label for="mortgageRate">Mortgage interest rate (%)</label>
+          <input type="number" id="mortgageRate" min="0" max="30" step="0.01" value="6.5" />
+        </div>
+        <div class="field">
+          <label for="investRate">Investing interest rate (%)</label>
+          <input type="number" id="investRate" min="0" max="30" step="0.01" value="7" />
+        </div>
+        <div class="field">
+          <label for="years">Years of mortgage</label>
+          <input type="number" id="years" min="1" max="40" step="1" value="30" />
+        </div>
+        <div class="field">
+          <label for="investTaxRate">Investment gains tax (%)</label>
+          <input type="number" id="investTaxRate" min="0" max="100" step="0.5" value="25" />
+        </div>
+        <div class="slider-row">
+          <div class="field">
+            <label for="investPct">Percent of cash to invest (%)</label>
+            <input type="number" id="investPct" min="0" max="100" step="1" value="30" />
+          </div>
+          <input type="range" id="investPctSlider" min="0" max="100" value="30" />
+        </div>
+        <div class="toggle-row">
+          <input type="checkbox" id="investMonthlyDiff" class="toggle-checkbox" />
+          <label for="investMonthlyDiff">Also invest the monthly payment difference (investing route pays more each month)</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="results-section" id="resultsSection">
+      <div class="result-card" id="cardNoInvest" data-scenario="noInvest">
+        <h3>All cash to mortgage</h3>
+        <div class="result-row">
+          <span class="label">Monthly payment</span>
+          <span class="value currency" id="monthlyNoInvest">—</span>
+        </div>
+        <div class="result-row">
+          <span class="label">Paid mortgage interest</span>
+          <span class="value currency" id="interestNoInvest">—</span>
+        </div>
+        <div class="result-row">
+          <span class="label">Equity from house</span>
+          <span class="value currency" id="equityHouseNoInvest">—</span>
+        </div>
+        <div class="result-row">
+          <span class="label">Equity from investing</span>
+          <span class="value currency" id="equityInvestNoInvest">—</span>
+        </div>
+        <div class="result-row equity-gained">
+          <span class="label">Equity gained</span>
+          <span class="value currency" id="equityGainedNoInvest">—</span>
+        </div>
+      </div>
+      <div class="result-card middle-card" id="cardMonthlyDiff" style="display: none;">
+        <h3>Third route: mortgage-only + invest monthly difference</h3>
+        <div class="result-row">
+          <span class="label">Monthly payment</span>
+          <span class="value currency" id="route3Monthly">—</span>
+        </div>
+        <div class="result-row">
+          <span class="label">Paid mortgage interest</span>
+          <span class="value currency" id="route3Interest">—</span>
+        </div>
+        <div class="result-row">
+          <span class="label">Equity from house</span>
+          <span class="value currency" id="route3EquityHouse">—</span>
+        </div>
+        <div class="result-row">
+          <span class="label">Monthly difference invested (M₂ − M₁)</span>
+          <span class="value currency" id="monthlyDiff">—</span>
+        </div>
+        <div class="result-row">
+          <span class="label">FV of monthly diff (before tax)</span>
+          <span class="value currency" id="monthlyDiffFV">—</span>
+        </div>
+        <div class="result-row">
+          <span class="label">Tax on gains</span>
+          <span class="value currency" id="monthlyDiffTax">—</span>
+        </div>
+        <div class="result-row">
+          <span class="label">Equity from investing (after tax)</span>
+          <span class="value currency" id="monthlyDiffNet">—</span>
+        </div>
+        <div class="result-row equity-gained">
+          <span class="label">Equity gained</span>
+          <span class="value currency" id="route3EquityGained">—</span>
+        </div>
+      </div>
+      <div class="result-card" id="cardInvest" data-scenario="invest">
+        <h3>With investing</h3>
+        <div class="result-row">
+          <span class="label">Monthly payment</span>
+          <span class="value currency" id="monthlyInvest">—</span>
+        </div>
+        <div class="result-row">
+          <span class="label">Paid mortgage interest</span>
+          <span class="value currency" id="interestInvest">—</span>
+        </div>
+        <div class="result-row">
+          <span class="label">Equity from house</span>
+          <span class="value currency" id="equityHouseInvest">—</span>
+        </div>
+        <div class="result-row">
+          <span class="label">Equity from investing (before tax)</span>
+          <span class="value currency" id="equityInvestGrossInvest">—</span>
+        </div>
+        <div class="result-row">
+          <span class="label">Tax on investment gains</span>
+          <span class="value currency" id="investTaxAmount">—</span>
+        </div>
+        <div class="result-row">
+          <span class="label">Equity from investing (after tax)</span>
+          <span class="value currency" id="equityInvestInvest">—</span>
+        </div>
+        <div class="result-row equity-gained">
+          <span class="label">Equity gained</span>
+          <span class="value currency" id="equityGainedInvest">—</span>
+        </div>
+        <div class="result-row result-row-highlight">
+          <span class="label">Beats mortgage-only after</span>
+          <span class="value" id="yearsToBeat">—</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const housePriceEl = document.getElementById('housePrice');
+    const availableCashEl = document.getElementById('availableCash');
+    const mortgageRateEl = document.getElementById('mortgageRate');
+    const investRateEl = document.getElementById('investRate');
+    const yearsEl = document.getElementById('years');
+    const investTaxRateEl = document.getElementById('investTaxRate');
+    const investPctEl = document.getElementById('investPct');
+    const investPctSliderEl = document.getElementById('investPctSlider');
+    const investMonthlyDiffEl = document.getElementById('investMonthlyDiff');
+    const resultsSectionEl = document.getElementById('resultsSection');
+    const cardMonthlyDiffEl = document.getElementById('cardMonthlyDiff');
+
+    function syncInvestPct(fromSlider) {
+      if (fromSlider) {
+        investPctEl.value = investPctSliderEl.value;
+      } else {
+        investPctSliderEl.value = investPctEl.value;
+      }
+    }
+
+    investPctSliderEl.addEventListener('input', () => syncInvestPct(true));
+    investPctEl.addEventListener('input', () => syncInvestPct(false));
+
+    /**
+     * Monthly payment: M = P * (r(1+r)^n) / ((1+r)^n - 1)
+     * P = principal, r = monthly rate, n = number of months
+     */
+    function monthlyPayment(principal, annualRate, months) {
+      if (principal <= 0 || months <= 0) return 0;
+      const r = annualRate / 100 / 12;
+      const factor = Math.pow(1 + r, months);
+      return principal * (r * factor) / (factor - 1);
+    }
+
+    /**
+     * Investment future value: FV = PV * (1 + r)^t (annual compound)
+     */
+    function futureValue(pv, annualRate, years) {
+      if (pv <= 0) return 0;
+      const r = annualRate / 100;
+      return pv * Math.pow(1 + r, years);
+    }
+
+    /**
+     * Future value of monthly contributions (annuity): FV = P * ((1+r)^n - 1) / r
+     * P = monthly payment, r = monthly rate (decimal), n = number of months
+     */
+    function futureValueAnnuity(monthlyPay, annualRate, months) {
+      if (monthlyPay <= 0 || months <= 0) return 0;
+      const r = annualRate / 100 / 12;
+      if (r <= 0) return monthlyPay * months;
+      const factor = Math.pow(1 + r, months);
+      return monthlyPay * (factor - 1) / r;
+    }
+
+    /**
+     * Remaining mortgage balance after k monthly payments.
+     * B_k = P*(1+r)^k - M*(((1+r)^k - 1)/r)
+     */
+    function remainingBalance(principal, monthlyPay, annualRate, monthsPaid) {
+      if (principal <= 0 || monthsPaid <= 0) return principal;
+      const r = annualRate / 100 / 12;
+      const factor = Math.pow(1 + r, monthsPaid);
+      return principal * factor - monthlyPay * (factor - 1) / r;
+    }
+
+    function formatMoney(x) {
+      if (typeof x !== 'number' || !Number.isFinite(x)) return '—';
+      return Math.round(x).toLocaleString();
+    }
+
+    function runComparison() {
+      const housePrice = Number(housePriceEl.value) || 0;
+      const availableCash = Number(availableCashEl.value) || 0;
+      const investPct = Number(investPctEl.value) || 0;
+      const mortgageRate = Number(mortgageRateEl.value) || 0;
+      const investRate = Number(investRateEl.value) || 0;
+      const investTaxRate = Math.min(100, Math.max(0, Number(investTaxRateEl.value) || 0));
+      const years = Number(yearsEl.value) || 1;
+
+      const months = years * 12;
+      const investPctDecimal = Math.min(100, Math.max(0, investPct)) / 100;
+
+      // —— Scenario 1: No investing (all cash to mortgage) ——
+      const downPayment1 = Math.min(availableCash, housePrice);
+      const principal1 = housePrice - downPayment1;
+      const monthly1 = principal1 > 0 ? monthlyPayment(principal1, mortgageRate, months) : 0;
+      const totalPaid1 = monthly1 * months;
+      const paidInterest1 = totalPaid1 - principal1;
+      const equityHouse1 = housePrice;
+      const equityInvest1 = 0;
+      const equityGained1 = equityHouse1 + equityInvest1 - paidInterest1;
+
+      // —— Scenario 2: With investing ——
+      const downPayment2 = Math.min(availableCash * (1 - investPctDecimal), housePrice);
+      const investInitial = availableCash * investPctDecimal;
+      const principal2 = housePrice - downPayment2;
+      const monthly2 = principal2 > 0 ? monthlyPayment(principal2, mortgageRate, months) : 0;
+      const totalPaid2 = monthly2 * months;
+      const paidInterest2 = totalPaid2 - principal2;
+      const equityHouse2 = housePrice;
+      const equityInvestGross2 = futureValue(investInitial, investRate, years);
+      const investGains = equityInvestGross2 - investInitial;
+      const investTaxAmount = investGains * (investTaxRate / 100);
+      const equityInvest2 = equityInvestGross2 - investTaxAmount;
+      const equityGained2 = equityHouse2 + equityInvest2 - paidInterest2;
+
+      // Optional third route: same mortgage as scenario 1 (all cash) + invest the monthly payment difference (M2 - M1)
+      const investMonthlyDiff = investMonthlyDiffEl.checked;
+      let monthlyDiff = 0;
+      let monthlyDiffFV = 0;
+      let monthlyDiffTax = 0;
+      let monthlyDiffNet = 0;
+      let equityGained3 = 0;
+      if (investMonthlyDiff && monthly2 > monthly1) {
+        monthlyDiff = monthly2 - monthly1;
+        monthlyDiffFV = futureValueAnnuity(monthlyDiff, investRate, months);
+        const monthlyDiffContrib = monthlyDiff * months;
+        const monthlyDiffGains = Math.max(0, monthlyDiffFV - monthlyDiffContrib);
+        monthlyDiffTax = monthlyDiffGains * (investTaxRate / 100);
+        monthlyDiffNet = monthlyDiffFV - monthlyDiffTax;
+        equityGained3 = equityHouse1 + monthlyDiffNet - paidInterest1;
+      }
+
+      // Find first year when investing scenario's equity gained exceeds mortgage-only final equity
+      let yearsToBeat = null;
+      if (investInitial > 0 && principal2 > 0) {
+        for (let t = 1; t <= years; t++) {
+          const k = t * 12;
+          const rem = Math.max(0, remainingBalance(principal2, monthly2, mortgageRate, k));
+          const paidSoFar = monthly2 * k;
+          const interestPaidT = paidSoFar - (principal2 - rem);
+          const equityHouseT = housePrice - rem;
+          const investGrossT = futureValue(investInitial, investRate, t);
+          const gainsT = investGrossT - investInitial;
+          const taxT = gainsT * (investTaxRate / 100);
+          const equityInvestT = investGrossT - taxT;
+          const equityGainedT = equityHouseT + equityInvestT - interestPaidT;
+          if (equityGainedT > equityGained1) {
+            yearsToBeat = t;
+            break;
+          }
+        }
+      }
+
+      // Update DOM
+      document.getElementById('monthlyNoInvest').textContent = formatMoney(monthly1);
+      document.getElementById('interestNoInvest').textContent = formatMoney(paidInterest1);
+      document.getElementById('equityHouseNoInvest').textContent = formatMoney(equityHouse1);
+      document.getElementById('equityInvestNoInvest').textContent = formatMoney(equityInvest1);
+      document.getElementById('equityGainedNoInvest').textContent = formatMoney(equityGained1);
+
+      document.getElementById('monthlyInvest').textContent = formatMoney(monthly2);
+      document.getElementById('interestInvest').textContent = formatMoney(paidInterest2);
+      document.getElementById('equityHouseInvest').textContent = formatMoney(equityHouse2);
+      document.getElementById('equityInvestGrossInvest').textContent = formatMoney(equityInvestGross2);
+      document.getElementById('investTaxAmount').textContent = formatMoney(investTaxAmount);
+      document.getElementById('equityInvestInvest').textContent = formatMoney(equityInvest2);
+      document.getElementById('equityGainedInvest').textContent = formatMoney(equityGained2);
+
+      // Third route (middle card): lump sum + investing the monthly difference
+      resultsSectionEl.classList.toggle('with-monthly-diff', investMonthlyDiff);
+      cardMonthlyDiffEl.style.display = investMonthlyDiff ? 'block' : 'none';
+      if (investMonthlyDiff) {
+        document.getElementById('monthlyDiff').textContent = formatMoney(monthlyDiff);
+        document.getElementById('monthlyDiffFV').textContent = formatMoney(monthlyDiffFV);
+        document.getElementById('monthlyDiffTax').textContent = formatMoney(monthlyDiffTax);
+        document.getElementById('monthlyDiffNet').textContent = formatMoney(monthlyDiffNet);
+        document.getElementById('route3Monthly').textContent = formatMoney(monthly1);
+        document.getElementById('route3Interest').textContent = formatMoney(paidInterest1);
+        document.getElementById('route3EquityHouse').textContent = formatMoney(equityHouse1);
+        document.getElementById('route3EquityGained').textContent = formatMoney(equityGained3);
+      }
+      document.getElementById('yearsToBeat').textContent = yearsToBeat != null
+        ? `${yearsToBeat} year${yearsToBeat !== 1 ? 's' : ''}`
+        : (investInitial > 0 ? 'Never (within term)' : '—');
+
+      // Highlight winner / loser by equity gained
+      const cardNoInvest = document.getElementById('cardNoInvest');
+      const cardInvest = document.getElementById('cardInvest');
+      cardNoInvest.classList.remove('winner', 'loser');
+      cardInvest.classList.remove('winner', 'loser');
+
+      if (equityGained1 > equityGained2) {
+        cardNoInvest.classList.add('winner');
+        cardInvest.classList.add('loser');
+      } else if (equityGained2 > equityGained1) {
+        cardInvest.classList.add('winner');
+        cardNoInvest.classList.add('loser');
+      }
+    }
+
+    [housePriceEl, availableCashEl, mortgageRateEl, investRateEl, yearsEl, investTaxRateEl, investPctEl, investPctSliderEl].forEach(el => {
+      el.addEventListener('input', runComparison);
+      el.addEventListener('change', runComparison);
+    });
+    investMonthlyDiffEl.addEventListener('change', runComparison);
+
+    runComparison();
+  </script>
+</body>
+</html>
